@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Churn Insight AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #3d5af1;
+            --text-color: #e0e0e0;
+            --card-bg: rgba(22, 28, 70, 0.3);
+            --input-bg: rgba(255, 255, 255, 0.1);
+            --border-color: rgba(255, 255, 255, 0.25);
+            --success-bg: rgba(46, 204, 113, 0.15);
+            --success-text: #2ecc71;
+            --error-bg: rgba(231, 76, 60, 0.15);
+            --error-text: #e74c3c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Background animated shapes */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(45deg, #3d5af1, #a32cdf);
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.4;
+            animation: move 20s infinite alternate;
+        }
+
+        body::before {
+            top: -20%;
+            left: -20%;
+        }
+
+        body::after {
+            bottom: -20%;
+            right: -20%;
+            animation-delay: -10s;
+        }
+
+        @keyframes move {
+            from { transform: translate(0, 0) rotate(0deg); }
+            to { transform: translate(100px, 50px) rotate(30deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            background: var(--card-bg);
+            padding: 2.5rem 3rem;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 700px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px); /* For Safari */
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: #ffffff;
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        label {
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: #111a33;
+            padding: 0 5px;
+            font-size: 0.8rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            background: var(--input-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            appearance: none; /* remove default arrow */
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23e0e0e0' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1.2rem center;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(61, 90, 241, 0.3);
+        }
+
+        button {
+            grid-column: 1 / -1;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 2rem;
+            box-shadow: 0 4px 20px rgba(61, 90, 241, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 25px rgba(61, 90, 241, 0.5);
+        }
+
+        #result {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 600;
+            padding: 1.25rem;
+            border-radius: 12px;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.4s, transform 0.4s;
+        }
+
+        #result.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .churn-yes {
+            background-color: var(--error-bg);
+            border: 1px solid var(--error-text);
+            color: var(--error-text);
+        }
+
+        .churn-no {
+            background-color: var(--success-bg);
+            border: 1px solid var(--success-text);
+            color: var(--success-text);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Churn Insight AI</h1>
+            <p>Predict customer churn with machine learning.</p>
+        </div>
+        
+        <form id="churnForm">
+            <div class="form-grid">
+                <div class="form-group"><label for="tenure">Tenure</label><input type="number" id="tenure" placeholder="e.g., 12" required></div>
+                <div class="form-group"><label for="monthlyCharges">Monthly Charges</label><input type="number" step="0.01" id="monthlyCharges" placeholder="e.g., 75.50" required></div>
+                <div class="form-group"><label for="totalCharges">Total Charges</label><input type="number" step="0.01" id="totalCharges" placeholder="e.g., 1250.00" required></div>
+                <div class="form-group"><label for="contract">Contract</label><select id="contract" required><option value="Month-to-month">Month-to-month</option><option value="One year">One year</option><option value="Two year">Two year</option></select></div>
+                <div class="form-group"><label for="paymentMethod">Payment Method</label><select id="paymentMethod" required><option value="Electronic check">Electronic check</option><option value="Mailed check">Mailed check</option><option value="Bank transfer (automatic)">Bank transfer (automatic)</option><option value="Credit card (automatic)">Credit card (automatic)</option></select></div>
+                <div class="form-group"><label for="internetService">Internet Service</label><select id="internetService" required><option value="DSL">DSL</option><option value="Fiber optic">Fiber optic</option><option value="No">No</option></select></div>
+                <div class="form-group"><label for="gender">Gender</label><select id="gender" required><option value="Male">Male</option><option value="Female">Female</option></select></div>
+                <div class="form-group"><label for="partner">Partner</label><select id="partner" required><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            </div>
+            <button type="submit">Analyze & Predict</button>
+        </form>
+        <div id="result"></div>
+    </div>
+
+    <!-- JavaScript code is unchanged -->
+    <script>
+        document.getElementById('churnForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const formData = {
+                tenure: parseFloat(document.getElementById('tenure').value),
+                MonthlyCharges: parseFloat(document.getElementById('monthlyCharges').value),
+                TotalCharges: parseFloat(document.getElementById('totalCharges').value),
+                gender: document.getElementById('gender').value,
+                Partner: document.getElementById('partner').value,
+                Contract: document.getElementById('contract').value,
+                PaymentMethod: document.getElementById('paymentMethod').value,
+                InternetService: document.getElementById('internetService').value,
+                SeniorCitizen: 0, 
+                Dependents: 'No',
+                PhoneService: 'Yes',
+                MultipleLines: 'No',
+                OnlineSecurity: 'No',
+                OnlineBackup: 'No',
+                DeviceProtection: 'No',
+                TechSupport: 'No',
+                StreamingTV: 'No',
+                StreamingMovies: 'No',
+                PaperlessBilling: 'Yes'
+            };
+            fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                const resultDiv = document.getElementById('result');
+                resultDiv.classList.add('visible'); // Show result with animation
+                if (data.churn_prediction === 'Yes') {
+                    resultDiv.innerHTML = `Prediction: <strong>Customer will Churn</strong> (${(parseFloat(data.churn_probability) * 100).toFixed(0)}% probability)`;
+                    resultDiv.className = 'churn-yes visible';
+                } else {
+                    resultDiv.innerHTML = `Prediction: <strong>Customer will Stay</strong> (${(100 - parseFloat(data.churn_probability) * 100).toFixed(0)}% confidence)`;
+                    resultDiv.className = 'churn-no visible';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const resultDiv = document.getElementById('result');
+                resultDiv.textContent = 'An error occurred. Please check the terminal.';
+                resultDiv.className = 'churn-yes visible';
+            });
+        });
+    </script>
+</body>
+</html>
+
